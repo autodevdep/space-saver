@@ -8,7 +8,7 @@
 <!-- Browser lock. It lets this page connect only to the exact Google addresses it needs, and run only its own script.
      The sha256 value is a fingerprint of the script at the bottom of this file: if that script is ever changed,
      the fingerprint must be updated too, or the browser will refuse to run the page. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zIRVPTjF/RMOl8JM69+Lnsj2R8/dg81h5lSsYTABUPw=' https://accounts.google.com/gsi/client; connect-src https://gmail.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4b1Xn5G35mQsMCruTws4gSFCGs28NK/57v2KgIg3s98=' https://accounts.google.com/gsi/client; connect-src https://gmail.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Mailbox Space Saver</title>
 <meta name="description" content="See what is filling your Gmail storage and get Gmail search commands to clean it up. Read-only, and your data never leaves your browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
@@ -525,7 +525,9 @@ async function slot(){
   nextSlot = t + gap;
   if (t > now) await sleep(t - now);
 }
-async function api(path, params){
+// skippable: reading one email. If Gmail keeps refusing just that email, skip it instead of stopping the whole scan.
+let skipRun = 0;
+async function api(path, params, skippable){
   const url = API + path + (params ? '?' + params : '');
   for (let attempt = 0; ; attempt++){
     if (stopped) return null;
@@ -534,15 +536,20 @@ async function api(path, params){
     let r;
     try { r = await fetch(url, {headers:{Authorization:'Bearer ' + token}}); }
     catch(e){ if (attempt < 5) { await sleep(1000 * 2 ** attempt); continue; } throw new Error('Lost the connection to Gmail. Check your internet and scan again.'); }
-    if (r.ok) { if (gap > PACE && ++streak >= 20) { gap = Math.max(PACE, gap * 0.85); streak = 0; } return r.json(); }
+    if (r.ok) { skipRun = 0; if (gap > PACE && ++streak >= 20) { gap = Math.max(PACE, gap * 0.85); streak = 0; } return r.json(); }
     if (r.status === 404) return null;
     if (r.status === 401) { tokenExp = 0; continue; }
     const body = await r.json().catch(() => ({}));
     const reason = (body.error && body.error.errors && body.error.errors[0] && body.error.errors[0].reason) || '';
     const busy = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|limit|quota/i.test(reason));
     if (busy && attempt < 8) { slowed++; if (performance.now() - lastSlow > 3000) { gap = Math.min(1500, gap * 1.5); lastSlow = performance.now(); } streak = 0; await sleep(Math.min(32000, 1000 * 2 ** attempt) + Math.random() * 500); continue; }
+    // "Precondition check failed" is a known, occasional Gmail hiccup that usually clears on a retry.
+    const hiccup = r.status === 400 && /failedPrecondition|precondition/i.test(reason + ' ' + (body.error && body.error.message || ''));
+    if (hiccup && attempt < 4) { await sleep(1000 * 2 ** attempt + Math.random() * 500); continue; }
     if (r.status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(JSON.stringify(body))) throw new Error('The Gmail API is not turned on in the Google Cloud project behind this page.');
-    throw new Error('Gmail answered with an error (' + r.status + (body.error && body.error.message ? ': ' + body.error.message : '') + ').');
+    const msg = 'Gmail answered with an error (' + r.status + (body.error && body.error.message ? ': ' + body.error.message : '') + ').';
+    if (skippable && r.status !== 403 && ++skipRun <= 15) return null;   // leave this one email out; many in a row means a real problem
+    throw new Error(msg);
   }
 }
 
@@ -715,7 +722,7 @@ async function readAll(){
       while (!stopped){
         const p = nextPick();
         if (!p) break;
-        const m = await api('messages/' + encodeURIComponent(p.id), 'format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-Unsubscribe&metadataHeaders=Message-ID&fields=id,labelIds,sizeEstimate,internalDate,payload/headers');
+        const m = await api('messages/' + encodeURIComponent(p.id), 'format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-Unsubscribe&metadataHeaders=Message-ID&fields=id,labelIds,sizeEstimate,internalDate,payload/headers', true);
         if (m) { add(m, p.g); strata[p.g].read++; done++; }
         else if (stopped) requeue.push(p);   // interrupted by Stop: read it next time
         else { missing++; strata[p.g].read++; done++; }
@@ -892,7 +899,7 @@ function render(){
   $('#heroSub').textContent = demo ? 'in ' + plural(msgs.length, 'email') : est ? 'across all ' + plural(total, 'email') + ', estimated' : 'in ' + plural(total, 'email');
   const part = $('#partial');
   part.hidden = !(scanning || est || missing);
-  part.textContent = scanning ? 'Still scanning: sizes marked ≈ are estimates that get more exact as more emails are read.' : est ? 'The scan was stopped, so sizes marked ≈ are estimates from part of your mailbox. The Gmail commands are exact either way.' : missing ? num(missing) + ' emails could not be read (usually deleted during the scan).' : '';
+  part.textContent = scanning ? 'Still scanning: sizes marked ≈ are estimates that get more exact as more emails are read.' : est ? 'The scan was stopped, so sizes marked ≈ are estimates from part of your mailbox. The Gmail commands are exact either way.' : missing ? plural(missing, 'email') + ' could not be read (deleted during the scan, or Gmail would not return them), so they are left out of the numbers.' : '';
 
   const segs = CATS.filter(c => r.cat[c.k].s > 0);
   $('#bar').innerHTML = segs.map(c => {
