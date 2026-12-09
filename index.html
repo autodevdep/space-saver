@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Paste your Google OAuth Client ID between the quotes of content="" below before you share this file. -->
+<meta name="google-client-id" content="865813616431-80lf1c6m07jc9hiail1ibo1kp5iumicr.apps.googleusercontent.com">
+<!-- Browser lock. It lets this page connect only to the exact Google addresses it needs, and run only its own script.
+     The sha256 value is a fingerprint of the script at the bottom of this file: if that script is ever changed,
+     the fingerprint must be updated too, or the browser will refuse to run the page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zIRVPTjF/RMOl8JM69+Lnsj2R8/dg81h5lSsYTABUPw=' https://accounts.google.com/gsi/client; connect-src https://gmail.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Mailbox Space Saver</title>
+<meta name="description" content="See what is filling your Gmail storage and get Gmail search commands to clean it up. Read-only, and your data never leaves your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: precise, calm, high-tech; a control console you can trust with your inbox
+   IDEA: mission control for your mailbox: scan, read the instruments, plan the clean-up
+   PICTURE: an orbiting mailbox core in the hero; a glowing segmented storage bar in results
+   COLOUR and TYPE: deep space ground, glass panels, electric cyan and mint; Space Grotesk + JetBrains Mono
+   LAYOUT: max 1160px, hero split text/core, stacked glass bands, tables stack on phones */
+:root{color-scheme:dark;--bg:#060912;--ink:#e9f1ff;--mute:#91a0bb;--line:rgba(150,185,255,.13);--glass:rgba(255,255,255,.035);--acc:#3de0ff;--acc2:#4ef0a6;--warn:#ff6b81;--ok:#4ef0a6;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--t1:#fff;--t2:#0b0f18;--t3:#0b0f18;--t4:#0b0f18;--t5:#0b0f18;--t6:#0b0f18;--t7:#0b0f18;
+--sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;background:radial-gradient(1100px 620px at 85% -8%,rgba(61,224,255,.14),transparent 60%),radial-gradient(900px 600px at -10% 28%,rgba(78,240,166,.07),transparent 60%),var(--bg);background-attachment:fixed}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(140,180,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,180,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 72%)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{line-height:1.06;text-wrap:balance;margin:0 0 .4em;letter-spacing:-.025em;font-weight:700}h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:17px;letter-spacing:-.01em}
+.muted{color:var(--mute)}code{font-family:var(--mono);overflow-wrap:anywhere}a{color:var(--acc)}
+.intro{max-width:66ch;margin:0 0 18px;color:var(--mute)}
+.btn{font:600 15px/1 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(61,224,255,.35);background:rgba(61,224,255,.06);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,box-shadow .2s,border-color .2s}
+.btn:hover{background:rgba(61,224,255,.14);border-color:rgba(61,224,255,.75);box-shadow:0 0 22px rgba(61,224,255,.18)}
+.btn.pri{background:linear-gradient(135deg,#3de0ff,#4ef0a6);color:#03121a;border:0;box-shadow:0 0 28px rgba(61,224,255,.32)}.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13.5px;border-radius:8px;gap:6px}.btn[disabled]{opacity:.45;cursor:default}.btn svg{flex:none}
+.btn.pl.on{background:rgba(78,240,166,.15);border-color:rgba(78,240,166,.75);color:#d2ffea}
+.btn.ghost{border-color:rgba(255,107,129,.45);background:rgba(255,107,129,.06)}.btn.ghost:hover{border-color:var(--warn);box-shadow:0 0 18px rgba(255,107,129,.2);background:rgba(255,107,129,.12)}
+select,input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}select option{background:#0b1020}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:18px}
+.safe{display:flex;gap:8px;align-items:center;margin:0;font-size:15px;font-weight:500}.safe svg{color:var(--ok);flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes shine{to{transform:translateX(100%)}}@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-no" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-copy" viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5h-6A1.5 1.5 0 0 0 2 3v6a1.5 1.5 0 0 0 1.5 1.5H4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="ic-ext" viewBox="0 0 16 16"><path d="M9 2.5h4.5V7M13.2 2.8L7.5 8.5M12 10v2.5A1.5 1.5 0 0 1 10.5 14h-7A1.5 1.5 0 0 1 2 12.5v-7A1.5 1.5 0 0 1 3.5 4H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ic-done" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="bg" aria-hidden="true"></div>
+
+<style>
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 30px;font-size:17px}
+.brand .mk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(61,224,255,.1);border:1px solid rgba(61,224,255,.4);color:var(--acc);box-shadow:0 0 18px rgba(61,224,255,.25)}
+.badge{font:600 12px/1 var(--mono);padding:5px 8px;border-radius:999px;border:1px solid rgba(78,240,166,.5);color:var(--acc2);background:rgba(78,240,166,.07)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);grid-template-areas:"t c" "a c";column-gap:clamp(20px,4vw,56px);align-items:center}
+.ht1{grid-area:t;align-self:end}.ht2{grid-area:a;align-self:start}.core{grid-area:c}
+.hero h1{font-size:clamp(36px,5.2vw,60px);max-width:17ch}
+.stays{display:block;margin-top:.12em;color:var(--acc2);text-shadow:0 0 30px rgba(78,240,166,.35)}
+.stays .lk{width:.7em;height:.7em;margin-right:.2em;vertical-align:-.02em;filter:drop-shadow(0 0 10px rgba(78,240,166,.6))}
+.lede b{color:var(--ink);font-weight:600}
+.core{position:relative}
+.stay-chip{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:-6px auto 0;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#d2ffea;background:rgba(78,240,166,.09);border:1px solid rgba(78,240,166,.45);box-shadow:0 0 22px rgba(78,240,166,.18)}
+.stay-chip svg{color:var(--acc2);flex:none}
+.lede{font-size:18px;max-width:56ch;margin:0 0 26px;color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sel{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.speed{margin:12px 0 0;font-size:14px;color:var(--mute);max-width:60ch}
+.pills{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.pills li{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;padding:7px 12px;border-radius:999px;background:rgba(78,240,166,.06);border:1px solid rgba(78,240,166,.25)}.pills svg{color:var(--ok);flex:none}
+.note{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:rgba(61,224,255,.07);border:1px solid rgba(61,224,255,.3);max-width:70ch}
+.core>svg{display:block;width:100%;max-width:460px;height:auto;margin:auto;overflow:visible}
+.core g{transform-box:view-box;transform-origin:200px 200px}
+.core .r1{animation:spin 70s linear infinite}.core .r2{animation:spin 110s linear infinite reverse}.core .r3{animation:spin 36s linear infinite}.core .sw{animation:spin 7s linear infinite}
+body.scanning .core .sw{animation-duration:1.6s}body.scanning .core .r3{animation-duration:8s}body.scanning .core .lid{animation:pulse 1.2s ease-in-out infinite}
+.how{list-style:none;padding:0;margin:clamp(28px,4vw,48px) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.how li{counter-increment:s;padding:18px 18px 20px}
+.how li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:9px;border:1px solid rgba(61,224,255,.5);color:var(--acc);font:600 14px/1 var(--mono);margin-bottom:12px;box-shadow:0 0 14px rgba(61,224,255,.2)}
+.how b{display:block;font-size:17px;margin-bottom:4px}.how span{color:var(--mute);font-size:15px}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "c" "a"}.core>svg{max-width:250px;margin:8px auto 18px}.stay-chip{margin-bottom:24px}.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero">
+<div class="wrap">
+  <div class="hgrid">
+    <div class="ht1">
+      <p class="brand"><span class="mk"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>Mailbox Space Saver <span class="badge">read-only</span></p>
+      <h1>Clean up your Gmail.<span class="stays"><svg class="lk" aria-hidden="true"><use href="#ic-lock"/></svg>Your data never leaves this browser.</span></h1>
+      <p class="lede"><b>Everything happens right here on your device: nothing is uploaded, nothing is saved, nothing is deleted.</b> The page reads who your emails are from, their dates, sizes and labels, then hands you Gmail commands to run yourself.</p>
+    </div>
+    <div class="core">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3de0ff" stop-opacity=".28"/><stop offset=".6" stop-color="#3de0ff" stop-opacity=".06"/><stop offset="1" stop-color="#3de0ff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3de0ff" stop-opacity="0"/><stop offset="1" stop-color="#3de0ff" stop-opacity=".5"/></linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <circle cx="200" cy="200" r="196" fill="url(#halo)"/>
+        <g class="r1"><circle cx="200" cy="200" r="182" fill="none" stroke="rgba(78,240,166,.5)" stroke-width="1.4" stroke-dasharray="3 8"/><circle cx="382" cy="200" r="2.5" fill="#4ef0a6"/><circle cx="18" cy="200" r="2.5" fill="#3de0ff"/></g>
+        <g class="r2" filter="url(#glow)" fill="none" stroke-width="9" stroke-linecap="round">
+          <circle cx="200" cy="200" r="144" stroke="#338ced" stroke-dasharray="290 615"/>
+          <circle cx="200" cy="200" r="144" stroke="#e76624" stroke-dasharray="110 795" stroke-dashoffset="-306"/>
+          <circle cx="200" cy="200" r="144" stroke="#00a888" stroke-dasharray="230 675" stroke-dashoffset="-432"/>
+          <circle cx="200" cy="200" r="144" stroke="#d28e05" stroke-dasharray="80 825" stroke-dashoffset="-678"/>
+          <circle cx="200" cy="200" r="144" stroke="#9887ef" stroke-dasharray="40 865" stroke-dashoffset="-774"/>
+        </g>
+        <g class="r3"><circle cx="200" cy="200" r="112" fill="none" stroke="rgba(233,241,255,.14)"/><circle cx="200" cy="88" r="3.5" fill="#4ef0a6" filter="url(#glow)"/><circle cx="103" cy="256" r="2.5" fill="#3de0ff"/></g>
+        <g class="sw"><path d="M200 200 L200 56 A144 144 0 0 1 302 98 Z" fill="url(#sweep)"/></g>
+        <circle cx="200" cy="200" r="78" fill="#070c18" stroke="rgba(61,224,255,.35)"/>
+        <g filter="url(#glow)"><circle cx="200" cy="18" r="17" fill="#070c18" stroke="#4ef0a6" stroke-width="1.6"/><use href="#ic-lock" x="189" y="7" width="22" height="22" style="color:#4ef0a6"/></g>
+        <g class="lid" filter="url(#glow)"><rect x="160" y="174" width="80" height="56" rx="10" fill="#0b1426" stroke="#3de0ff" stroke-width="2.2"/><path d="M165 181 L200 206 L235 181" fill="none" stroke="#3de0ff" stroke-width="2.2" stroke-linejoin="round"/></g>
+      </svg>
+      <p class="stay-chip"><svg width="16" height="16" aria-hidden="true"><use href="#ic-lock"/></svg>Your data stays inside this browser</p>
+    </div>
+    <div class="ht2">
+      <div class="actions">
+        <button id="go" class="btn pri" type="button">Sign in with Google and scan</button>
+        <button id="demo" class="btn" type="button">Try with sample data</button>
+        <button id="backRes" class="btn" type="button" hidden>Back to my results</button>
+      </div>
+      <p class="speed">Gmail lets apps read about 270 emails a minute, so the scan reads emails spread across your whole mailbox. You get a useful estimate in about 4 minutes, and exact numbers if you leave it running (around 5 hours for 80,000 emails). Stop whenever you like.</p>
+      <ul class="pills" aria-label="Privacy promises">
+        <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg>No data leaves this browser</li>
+        <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg>Never deletes anything</li>
+        <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg>Can't read your emails' text</li>
+        <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg>Nothing saved after you close the tab</li>
+      </ul>
+      <p id="note" class="note" role="status" hidden></p>
+    </div>
+  </div>
+  <ol class="how">
+    <li class="panel"><b>Sign in, read-only</b><span>Google asks you to allow "view your email message metadata". That means headers and sizes, never the text of your emails.</span></li>
+    <li class="panel"><b>Scan in this browser</b><span>The numbers are worked out on your own device. Nothing goes to any other server, and closing the tab erases everything.</span></li>
+    <li class="panel"><b>Plan, then clean up in Gmail</b><span>Collect the commands you want, copy them or save them for later, and run them in Gmail yourself.</span></li>
+  </ol>
+</div>
+</header>
+
+<style>
+.cc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 14px}
+.cc>div{padding:20px 22px}
+.cc h3{margin:0 0 8px;font:600 14px/1 var(--mono);color:var(--mute)}
+.cc ul{list-style:none;padding:0;margin:0}.cc li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.cc li:first-child{border-top:0}.cc li svg{flex:none;margin-top:4px}
+.cc .yes svg{color:var(--ok)}.cc .no svg{color:var(--warn)}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none}
+.why li{padding:16px 18px;font-size:15px;color:var(--mute);border-radius:16px;border:1px dashed rgba(61,224,255,.25)}.why b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+@media(max-width:760px){.cc,.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="trust" class="band" aria-labelledby="trustTitle">
+<div class="wrap">
+  <h2 id="trustTitle">What this page can and can't do</h2>
+  <p class="intro">Your email details come from Google straight into this browser tab and stay there. This page has no server, so there is nowhere else for them to go.</p>
+  <div class="cc">
+    <div class="yes panel"><h3>It can</h3><ul>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg><span>See who each email is from, its subject, date, size and Gmail labels</span></li>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg><span>Add up the sizes on your own device and show the totals</span></li>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg><span>Suggest Gmail search commands for you to run yourself</span></li>
+    </ul></div>
+    <div class="no panel"><h3>It can't</h3><ul>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-no"/></svg><span>Send your email details anywhere. No data leaves this browser</span></li>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-no"/></svg><span>See your Google password. You sign in on Google's own window, and Google only hands this page a one-hour, view-only pass</span></li>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-no"/></svg><span>Delete, move, label, mark or send any email</span></li>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-no"/></svg><span>Read the text of your emails or open attachments</span></li>
+      <li><svg width="16" height="16" aria-hidden="true"><use href="#ic-no"/></svg><span>Keep anything after you close the tab. No account, cookies, ads or tracking</span></li>
+    </ul></div>
+  </div>
+  <ul class="why">
+    <li><b>Google enforces view-only</b>Google gives this page only the "view email metadata" permission. If it tried to delete or read an email's text, Google would refuse.</li>
+    <li><b>The browser blocks other sites</b>A lock built into this page tells your browser to allow connections to three Google addresses only, and to run no code except this page's own. Sending data anywhere else is blocked.</li>
+    <li><b>Access ends when you leave</b>Closing the tab tells Google to cancel this page's access, and "Sign out and erase results" does it right away. You can also check your Google Account under Third-party connections.</li>
+  </ul>
+</div>
+</section>
+
+<style>
+.setup .panel{padding:clamp(20px,3vw,32px)}.setup ol{padding-left:1.3em;max-width:74ch;margin:0}.setup li{margin:0 0 10px}
+.setup code{font-size:14px;background:rgba(2,5,12,.7);padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:#bdeeff}
+.cidrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.cidrow input{flex:1 1 320px}
+</style>
+<section id="setup" class="band setup" hidden>
+<div class="wrap panel">
+  <h2>One-time setup for the person sharing this page</h2>
+  <p class="intro">This copy isn't connected to Google yet. Sample data works now. Sign-in needs a free Google Cloud "Client ID" (button names in Google's console may differ slightly). The people you share it with won't see this part once the ID is saved in the file.</p>
+  <ol>
+    <li id="fileStep" hidden><b>Run it from a web address, not a file.</b> In the folder with this file, run <code>python -m http.server 8000</code>, then open <code>http://localhost:8000</code>.</li>
+    <li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and create a new project, for example "Space Saver".</li>
+    <li>Search for <b>Gmail API</b> and click <b>Enable</b>.</li>
+    <li>Open <b>Google Auth Platform</b> (also called "OAuth consent screen") and click <b>Get started</b>: give it a name, your email, and choose <b>External</b>. Leave it in <b>Testing</b>.</li>
+    <li>Under <b>Audience → Test users</b>, add the Gmail address of everyone who will use it, yourself included (up to 100).</li>
+    <li>Under <b>Data Access</b>, add the scope <code>https://www.googleapis.com/auth/gmail.metadata</code>.</li>
+    <li>Under <b>Clients → Create client</b>, pick <b>Web application</b>. In <b>Authorized JavaScript origins</b>, add <code id="origin"></code>. Create it and copy the <b>Client ID</b>.</li>
+    <li>Paste the Client ID here to try it in this browser:</li>
+  </ol>
+  <form id="cidForm" class="cidrow"><input id="cid" type="text" placeholder="1234567890-abc123.apps.googleusercontent.com" autocomplete="off" spellcheck="false" aria-label="Google OAuth Client ID"><button class="btn pri" type="submit">Save Client ID</button></form>
+</div>
+</section>
+
+<style>
+.appbar{padding:0 max(5vw,16px);background:rgba(6,9,18,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:16}
+.appbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 0}
+.appbar .brand{margin:0;font-size:16px}.appbar .brand .mk{width:30px;height:30px}
+.lockchip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#d2ffea;padding:6px 11px;border-radius:999px;border:1px solid rgba(78,240,166,.45);background:rgba(78,240,166,.08)}.lockchip svg{color:var(--acc2);flex:none}
+.appbar .sp{flex:1}.who{font:13px var(--mono);color:var(--mute)}
+body.app .hero,body.app #trust,body.app #setup{display:none!important}
+@media(min-width:900px){.appbar{position:sticky;top:0}}
+@media(max-width:600px){.who,.appbar .sp,.appbar .lg{display:none}.appbar .brand{font-size:15px;margin-right:auto}.lockchip{order:9}}
+</style>
+<div id="appbar" class="appbar" hidden><div class="wrap">
+  <p class="brand"><span class="mk"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>Mailbox Space Saver</p>
+  <span class="lockchip"><svg width="15" height="15" aria-hidden="true"><use href="#ic-lock"/></svg>Your data stays in this browser</span>
+  <span class="sp"></span>
+  <span id="who" class="who"></span>
+  <button id="toStart" class="btn sm" type="button">Main page</button>
+  <button id="signout2" class="btn sm ghost" type="button">Sign out<span class="lg"> and erase</span></button>
+</div></div>
+
+<style>
+.prog{padding-bottom:0}.prog .panel{padding:clamp(18px,3vw,28px)}
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.qual{margin:0;font:600 14px/1.4 var(--mono);color:var(--acc2)}
+.pct{font:600 clamp(40px,6vw,56px)/1 var(--mono);text-shadow:0 0 26px rgba(61,224,255,.4);font-variant-numeric:tabular-nums}
+.track{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;position:relative;margin:0 0 14px}
+.track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 14px rgba(61,224,255,.6);transition:width .4s}
+.track::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:shine 1.8s linear infinite}
+body:not(.scanning) .track::after{display:none}
+.prow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+#ptext{font:14px/1.5 var(--mono);color:var(--mute);margin:0}
+</style>
+<section id="progress" class="band prog" hidden aria-live="polite">
+<div class="wrap panel">
+  <div class="phead"><div><h2 id="ptitle" style="margin:0 0 6px">Scanning</h2><p id="pqual" class="qual"></p></div><span class="pct" id="ppct">0%</span></div>
+  <div class="track"><i id="pbar"></i></div>
+  <p class="safe"><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg>Reading on this device only. Nothing is being sent anywhere, and nothing is being deleted.</p>
+  <div class="prow"><p id="ptext"></p><span><button id="resume" class="btn pri" type="button" hidden>Continue scan</button> <button id="stop" class="btn" type="button">Stop and keep this estimate</button> <button id="keep" class="btn pri" type="button" hidden>Keep scanning</button> <button id="again" class="btn" type="button" hidden>Start over</button></span></div>
+</div>
+</section>
+
+<style>
+.rtop{padding-bottom:14px}
+.banner{margin:0 0 16px;padding:11px 14px;border-radius:12px;background:rgba(61,224,255,.07);border:1px solid rgba(61,224,255,.3);font-size:15px}
+.rtitle{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}.rtitle h2{margin:0}
+#estLine{margin:0;font-size:14.5px}
+.tabbar{padding:0 max(5vw,16px);border-bottom:1px solid var(--line);background:rgba(6,9,18,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:14}
+@media(min-width:900px){.tabbar{position:sticky;top:57px}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:600 15px/1 var(--sans);color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:16px 14px 14px;min-height:50px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);text-shadow:0 0 18px rgba(61,224,255,.45)}
+.cnt{font:600 12px/1 var(--mono);padding:3px 7px;border-radius:999px;background:var(--acc2);color:#03121a}
+.fbar{padding-top:16px;padding-bottom:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(2,5,12,.35)}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.tabp{padding:24px max(5vw,16px) clamp(40px,5vw,64px)}
+h3.t{font-size:clamp(22px,2.6vw,28px);margin:0 0 6px}
+.ov{padding:clamp(20px,3vw,32px)}
+.sum{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:end;margin-top:10px}
+.hero-n{font:600 clamp(46px,7vw,82px)/1 var(--mono);letter-spacing:-.04em;margin:0;text-shadow:0 0 34px rgba(61,224,255,.35)}
+.bar{display:flex;gap:2px;height:28px;margin:6px 0 14px}
+.seg{border-radius:4px;display:flex;align-items:center;padding-left:8px;font:600 12.5px/1 var(--mono);overflow:hidden;white-space:nowrap;min-width:3px;box-shadow:0 0 16px rgba(61,224,255,.12)}
+.legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 18px;font-size:14px}
+.legend li{display:flex;gap:8px;align-items:baseline}.legend i{width:11px;height:11px;border-radius:3px;flex:none;transform:translateY(1px)}
+.legend span{color:var(--mute);white-space:nowrap;font-family:var(--mono);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:12px 0 30px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:rgba(61,224,255,.35);box-shadow:0 0 26px rgba(61,224,255,.07)}
+.card h3{margin:0}.card .big{font:600 26px/1.15 var(--mono);margin:2px 0 0}.card p{margin:0}
+.kind{font:600 12px/1 var(--mono);color:var(--acc);margin:0 0 6px!important}
+.go{align-self:flex-start;background:none;border:0;color:var(--acc);font:600 14px/1.4 var(--sans);cursor:pointer;padding:8px 0 0}
+.go:hover{text-decoration:underline}
+.cmd{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.cmd code{display:block;font:13.5px/1.55 var(--mono);color:#bdeeff;background:rgba(2,5,12,.75);border:1px solid rgba(61,224,255,.2);border-radius:10px;padding:9px 12px 9px 28px;position:relative}
+.cmd code::before{content:"›";position:absolute;left:11px;top:8px;color:var(--acc);font-weight:600}
+.tk{display:inline-block;max-width:100%}
+.cmd-b{display:flex;gap:8px;flex-wrap:wrap}
+.sub{font:600 14px/1 var(--mono);color:var(--acc);margin:8px 0 0}
+.empty{color:var(--mute);margin:10px 0 26px}
+@media(max-width:700px){.sum{grid-template-columns:minmax(0,1fr)}}
+.tbl{background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:500 13px/1.3 var(--sans);color:var(--mute);padding:12px 14px;background:rgba(2,5,12,.35)}
+td{padding:14px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:hover td{background:rgba(61,224,255,.03)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.r{font-family:var(--mono);font-size:14px}
+.addr{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-top:6px;font:500 12px/1.4 var(--sans);padding:2px 9px;border-radius:999px;border:1px solid rgba(78,240,166,.35);color:var(--acc2);background:rgba(78,240,166,.06)}
+.meter{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:8px;min-width:70px}.meter i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 8px rgba(61,224,255,.5)}
+td .cmd{padding-top:0}.more{margin-top:16px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:12px 14px}.stack tr+tr{border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font:13px var(--sans)}.stack td:empty{display:none}tbody tr:hover td{background:none}}
+.plan{padding:clamp(20px,3vw,32px);border-color:rgba(61,224,255,.35);box-shadow:0 0 40px rgba(61,224,255,.08)}
+.ptot{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;margin:0 0 18px}.ptot b{font:600 clamp(30px,4vw,40px)/1 var(--mono);text-shadow:0 0 22px rgba(61,224,255,.35)}
+.plist{list-style:none;padding:0;margin:0 0 18px;counter-reset:p}
+.plist li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.plist li::before{content:counter(p);grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;border:1px solid rgba(61,224,255,.4);color:var(--acc);font:600 13px/1 var(--mono)}
+.plist .ph{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.plist .ph span{font-family:var(--mono);font-size:13.5px;color:var(--mute)}
+.combo{margin:4px 0 20px;padding:16px;border-radius:14px;border:1px dashed rgba(61,224,255,.35);background:rgba(2,5,12,.4)}.combo h3{margin:0 0 4px}
+.pact{display:flex;flex-wrap:wrap;gap:10px}
+.steps{padding-left:1.3em;max-width:72ch;margin:0 0 18px}.steps li{margin:0 0 8px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:12px 0 26px}
+.gloss div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+.gloss dt code{font-size:13.5px;color:#bdeeff}.gloss dd{margin:4px 0 0;color:var(--mute);font-size:14.5px}
+.tip{padding:16px 18px;border-radius:14px;border:1px solid rgba(78,240,166,.3);background:rgba(78,240,166,.05);max-width:80ch;margin:0 0 14px}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+</style>
+<main id="results" hidden>
+  <div class="band rtop"><div class="wrap">
+    <p id="sampleBanner" class="banner" hidden>Sample data: a made-up mailbox, so you can see what the results look like. Click "Main page", then sign in to scan your own.</p>
+    <div class="rtitle"><h2>Your results</h2><p id="estLine" class="muted"></p></div>
+  </div></div>
+  <div class="tabbar"><div class="wrap"><nav class="tabs" role="tablist" aria-label="Result sections">
+    <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" data-tab="wins" aria-selected="false">Quick wins</button>
+    <button type="button" role="tab" data-tab="senders" aria-selected="false">Senders</button>
+    <button type="button" role="tab" data-tab="big" aria-selected="false">Big emails</button>
+    <button type="button" role="tab" data-tab="plan" aria-selected="false">My plan <span id="planCount" class="cnt" hidden>0</span></button>
+    <button type="button" role="tab" data-tab="help" aria-selected="false">How to delete</button>
+  </nav></div></div>
+  <div class="band fbar"><div class="wrap"><div class="filters" role="group" aria-label="Filters for all suggestions">
+    <label class="sel">Only suggest emails older than <select id="age"><option value="">any age</option><option value="6m">6 months</option><option value="1y" selected>1 year</option><option value="2y">2 years</option><option value="5y">5 years</option></select></label>
+    <label class="chk"><input id="star" type="checkbox" checked> Leave starred emails alone</label>
+    <span class="muted" style="font-size:14px">These change the numbers and commands in every tab.</span>
+  </div></div></div>
+
+  <section id="tab-overview" class="tabp" role="tabpanel"><div class="wrap">
+    <div class="panel ov">
+      <h3 class="t">Where your space goes</h3>
+      <div class="sum">
+        <div><p class="hero-n" id="hero">0 MB</p><p class="muted" id="heroSub" style="margin:8px 0 0"></p></div>
+        <div><div class="bar" id="bar" role="list" aria-label="Space by Gmail category"></div><ul class="legend" id="legend"></ul></div>
+      </div>
+      <p class="safe" style="margin:20px 0 0"><svg width="16" height="16" aria-hidden="true"><use href="#ic-ok"/></svg>These results exist only in this tab. Close it, or sign out, and they're gone.</p>
+      <p id="partial" class="muted" style="margin:8px 0 0;font-size:15px" hidden></p>
+    </div>
+    <h3 class="t" style="margin-top:34px">Biggest opportunities</h3>
+    <p class="intro">The three suggestions that free the most space, using the filters above. Add them to your plan or open them in Gmail. The other tabs have the full lists.</p>
+    <div id="picks" class="grid"></div>
+  </div></section>
+
+  <section id="tab-wins" class="tabp" role="tabpanel" hidden><div class="wrap">
+    <h3 class="t">Quick wins</h3>
+    <p class="intro">Big wins with little risk. Each command opens the matching emails in Gmail so you can look before you delete.</p>
+    <div id="wins"></div>
+  </div></section>
+
+  <section id="tab-senders" class="tabp" role="tabpanel" hidden><div class="wrap">
+    <h3 class="t">Senders taking the most space</h3>
+    <p class="intro">"Mailing list" means the sender includes an unsubscribe link. Unsubscribe first (open one of their emails in Gmail and click Unsubscribe at the top) so new ones stop arriving.</p>
+    <div class="tbl"><table class="stack"><thead><tr><th>Sender</th><th class="r">Emails</th><th class="r">Space</th><th>Gmail command</th></tr></thead><tbody id="senders"></tbody></table></div>
+    <button id="moreS" class="btn more" type="button" hidden>Show 20 more senders</button>
+  </div></section>
+
+  <section id="tab-big" class="tabp" role="tabpanel" hidden><div class="wrap">
+    <h3 class="t" id="bigTitle">Largest single emails</h3>
+    <p class="intro" id="bigIntro">Usually photos, videos or scanned documents. Save any attachment you want to keep before deleting.</p>
+    <div class="tbl"><table class="stack"><thead><tr><th>Email</th><th class="r">Date</th><th class="r">Size</th><th>Gmail command</th></tr></thead><tbody id="big"></tbody></table></div>
+    <p id="bigEmpty" class="empty" hidden>No single email over 512 KB matches the filters yet.</p>
+  </div></section>
+
+  <section id="tab-plan" class="tabp" role="tabpanel" hidden><div class="wrap panel plan">
+    <h3 class="t">Your cleanup plan</h3>
+    <p class="intro">Collect the commands you want with "Add to plan" in the other tabs, then copy them all at once or save them as a text file to use later. The plan lives only in this tab until you copy or download it.</p>
+    <div id="planBody"></div>
+  </div></section>
+
+  <section id="tab-help" class="tabp" role="tabpanel" hidden><div class="wrap">
+    <h3 class="t">How to delete them in Gmail</h3>
+    <p style="max-width:72ch;margin:0 0 14px">This page never deletes anything. You stay in charge: every deletion happens in Gmail, by you, after you've checked the list.</p>
+    <ol class="steps">
+      <li>Click <b>Open in Gmail</b>, or copy a command and paste it into Gmail's search bar. Commands keep working later, too.</li>
+      <li>Check the list. Tick the box at the top left to select the page.</li>
+      <li>If Gmail shows <b>Select all conversations that match this search</b>, click it.</li>
+      <li>Click the bin icon. The emails move to Trash.</li>
+      <li>Open <b>Trash</b> and click <b>Empty Trash now</b> to free the space today. Otherwise Gmail empties it after 30 days.</li>
+    </ol>
+    <p class="tip"><b>Stop them coming back.</b> After searching a sender in Gmail, click the options icon at the right of the search bar, then <b>Create filter</b> and tick <b>Delete it</b>. New emails from them then go straight to Trash.</p>
+    <h3 style="margin-top:22px">What the commands mean</h3>
+    <dl class="gloss">
+      <div><dt><code>from:deals@shop.com</code></dt><dd>Emails from that sender. <code>from:me</code> means emails you sent.</dd></div>
+      <div><dt><code>category:promotions</code></dt><dd>Emails in Gmail's Promotions tab (also social, updates, forums).</dd></div>
+      <div><dt><code>larger:10M</code> <code>smaller:25M</code></dt><dd>Bigger or smaller than a size. M means megabytes.</dd></div>
+      <div><dt><code>older_than:1y</code></dt><dd>Older than a year, counted back from the day you run it. Also 6m for months, 30d for days.</dd></div>
+      <div><dt><code>-is:starred</code></dt><dd>Leaves out starred emails. The minus sign means "not".</dd></div>
+      <div><dt><code>rfc822msgid:…</code></dt><dd>One exact email, found by its unique ID.</dd></div>
+      <div><dt><code>{from:a from:b}</code></dt><dd>Curly brackets mean "either", so one search covers several senders.</dd></div>
+    </dl>
+    <p class="muted" style="max-width:72ch">Sizes shown with ≈ are estimates from the emails read so far; the commands themselves are exact, because Gmail runs them on your whole mailbox. Gmail deletes whole conversations: if one email in a thread matches, the replies go too. Your Google storage is shared with Drive and Photos, so check those as well if space is still tight.</p>
+    <div class="foot"><button id="signout" class="btn ghost" type="button">Sign out and erase results</button><a class="btn" href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Manage Google access<svg width="14" height="14" aria-hidden="true"><use href="#ic-ext"/></svg></a></div>
+  </div></section>
+</main>
+
+<style>
+.ft{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.ft p{max-width:78ch;margin:0 0 8px}
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 18px;border-radius:14px;background:rgba(8,13,24,.88);border:1px solid rgba(61,224,255,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 26px rgba(61,224,255,.16);font-size:14.5px;max-width:calc(100vw - 24px)}
+.dock b{font-family:var(--mono)}
+body.has-dock{padding-bottom:92px}
+@media(max-width:600px){.dock{left:12px;right:12px;transform:none;bottom:12px;justify-content:space-between;padding-left:14px}}
+</style>
+<footer class="band ft">
+<div class="wrap">
+  <p><b>Privacy in one line:</b> no data leaves this browser, nothing gets deleted, and nothing is saved unless you download your own plan.</p>
+  <p>This page has no server of its own. It talks only to Google: accounts.google.com to sign you in, gmail.googleapis.com to read email headers and sizes, oauth2.googleapis.com to cancel access when you sign out, and Google Fonts for its lettering. The sign-in pass Google gives it lasts about an hour, stays in this tab's memory and is never stored. When you close the tab or sign out, the page asks Google to cancel its access. There are no cookies, ads or analytics.</p>
+  <p><b>Check it yourself.</b> The whole app is this one file, so anyone can open it in a text editor and read what it does. Or open your browser's developer tools, choose the Network tab and run a scan: every request goes to a google.com or googleapis.com address.</p>
+</div>
+</footer>
+
+<div id="dock" class="dock" hidden role="status"><span><b id="dockN">0</b> in your plan · frees <b id="dockS">0 MB</b></span><button type="button" class="btn sm pri" data-go="plan">View plan</button></div>
+
+<script>
+{
+// The Client ID is read from the google-client-id line near the top of the file.
+const CLIENT_ID = ((document.querySelector('meta[name="google-client-id"]') || {}).content || '').trim();
+
+const SCOPE = 'https://www.googleapis.com/auth/gmail.metadata';
+const API = 'https://gmail.googleapis.com/gmail/v1/users/me/';
+const KB = 1024, MB = 1048576, KEEP = 512 * KB;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } },
+  set(k, v){ try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); return true; } catch(e){ return false; } }
+};
+const clientId = () => CLIENT_ID || store.get('ss_client_id');
+const isFile = location.protocol === 'file:';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const num = n => Math.round(Number(n)).toLocaleString();
+const fmt = b => b <= 0 ? '0 KB' : b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1) + ' GB' : b >= MB ? (b / MB).toFixed(b >= 100 * MB ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / KB)) + ' KB';
+const day = t => new Date(t).toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
+const plural = (n, w) => { n = Math.round(n); return num(n) + ' ' + w + (n === 1 ? '' : 's'); };
+const dur = s => s < 90 ? Math.max(10, Math.round(s / 10) * 10) + ' sec' : s < 5400 ? Math.round(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min';
+const icon = (id, s) => '<svg width="' + (s || 15) + '" height="' + (s || 15) + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+
+const CATS = [
+  {k:'primary', name:'Primary and other', n:1},
+  {k:'promotions', name:'Promotions', n:2, q:'category:promotions'},
+  {k:'social', name:'Social', n:3, q:'category:social'},
+  {k:'updates', name:'Updates', n:4, q:'category:updates'},
+  {k:'forums', name:'Forums', n:5, q:'category:forums'},
+  {k:'trash', name:'Trash', n:6},
+  {k:'spam', name:'Spam', n:7}
+];
+const BUCKETS = [
+  {name:'Emails over 25 MB', min:25 * MB, max:Infinity, q:'larger:25M'},
+  {name:'Emails of 10 to 25 MB', min:10 * MB, max:25 * MB, q:'larger:10M smaller:25M'},
+  {name:'Emails of 5 to 10 MB', min:5 * MB, max:10 * MB, q:'larger:5M smaller:10M'},
+  {name:'Emails of 1 to 5 MB', min:MB, max:5 * MB, q:'larger:1M smaller:5M'}
+];
+const AGES = {'':0, '6m':182, '1y':365, '2y':730, '5y':1826};
+const CAT_TIP = {promotions:'Sales and offers', social:'Notifications from social sites', updates:'Receipts, bills and alerts; skim before deleting', forums:'Groups and mailing lists'};
+
+let msgs = [], acct = '', selfAddr = '', demo = false, showN = 20, curTab = 'overview';
+let token = '', tokenExp = 0, total = 0, done = 0, missing = 0, stopped = false, scanning = false, t0 = 0;
+let resumeWait = null, lastRender = 0, K = 1, est = false;
+// While counting, every email is sorted into one Gmail group (its tab, Trash or Spam), so each group's exact size is known.
+const GROUPS = ['primary', 'promotions', 'social', 'updates', 'forums', 'trash', 'spam'];
+let strata = {}, requeue = [], doneAtStart = 0, tabNote = '';
+const plan = new Map(), planReg = new Map();
+
+/* ---------- messages and setup ---------- */
+function note(text){ const n = $('#note'); n.textContent = text || ''; n.hidden = !text; }
+function showSetup(){
+  const need = !clientId() || isFile;
+  $('#setup').hidden = !need;
+  $('#fileStep').hidden = !isFile;
+  $('#origin').textContent = isFile ? 'http://localhost:8000' : location.origin;
+  return need;
+}
+let gisLoading = null;
+function loadGis(){
+  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  if (!gisLoading) gisLoading = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => res(); s.onerror = () => { gisLoading = null; rej(new Error('Google sign-in could not load. Check your connection, or turn off an ad blocker for this page.')); };
+    document.head.appendChild(s);
+  });
+  return gisLoading;
+}
+function getToken(){
+  return new Promise((res, rej) => {
+    if (!(window.google && google.accounts && google.accounts.oauth2)) return rej(new Error('Google sign-in is still loading. Try again in a moment.'));
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId(), scope: SCOPE,
+      callback: r => {
+        if (!r || r.error) return rej(new Error(r && (r.error_description || r.error) || 'Sign-in failed.'));
+        if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return rej(new Error('Google sign-in finished, but permission to view email details was not ticked.'));
+        token = r.access_token; tokenExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res();
+      },
+      error_callback: e => rej(new Error(e && e.type === 'popup_closed' ? 'The Google sign-in window was closed.' : e && e.type === 'popup_failed_to_open' ? 'The browser blocked the Google sign-in window. Allow pop-ups for this page and try again.' : 'Sign-in failed.'))
+    });
+    client.requestAccessToken({prompt: ''});
+  });
+}
+// When the hour-long pass runs out, wait for a click (browsers only open sign-in windows on a click).
+function needResume(){
+  if (resumeWait) return resumeWait.p;
+  let wake;
+  const p = new Promise(r => { wake = r; });
+  const b = $('#resume');
+  resumeWait = {p, release(){ b.hidden = true; resumeWait = null; wake(); }};
+  b.hidden = false;
+  $('#ptitle').textContent = 'Paused: confirm with Google';
+  $('#ptext').textContent = 'Google sign-in lasts about an hour. Click "Continue scan" to keep going.';
+  b.onclick = async () => {
+    b.disabled = true;
+    try { await getToken(); if (resumeWait) resumeWait.release(); $('#ptitle').textContent = 'Reading your emails'; }
+    catch(e){ $('#ptext').textContent = e.message; }
+    finally { b.disabled = false; }
+  };
+  return p;
+}
+
+/* ---------- Gmail API, paced to Gmail's limit ---------- */
+// Gmail allows each person 6,000 quota units a minute, and reading one email costs 20, so at most 300 emails a minute.
+// One request every 220 ms keeps the scan steady just under that limit instead of tripping it and waiting.
+const PACE = 220;
+let gap = PACE, nextSlot = 0, streak = 0, slowed = 0, lastSlow = 0;
+async function slot(){
+  const now = performance.now(), t = Math.max(now, nextSlot);
+  nextSlot = t + gap;
+  if (t > now) await sleep(t - now);
+}
+async function api(path, params){
+  const url = API + path + (params ? '?' + params : '');
+  for (let attempt = 0; ; attempt++){
+    if (stopped) return null;
+    if (Date.now() > tokenExp - 60000) { await needResume(); if (stopped) return null; }
+    await slot();
+    let r;
+    try { r = await fetch(url, {headers:{Authorization:'Bearer ' + token}}); }
+    catch(e){ if (attempt < 5) { await sleep(1000 * 2 ** attempt); continue; } throw new Error('Lost the connection to Gmail. Check your internet and scan again.'); }
+    if (r.ok) { if (gap > PACE && ++streak >= 20) { gap = Math.max(PACE, gap * 0.85); streak = 0; } return r.json(); }
+    if (r.status === 404) return null;
+    if (r.status === 401) { tokenExp = 0; continue; }
+    const body = await r.json().catch(() => ({}));
+    const reason = (body.error && body.error.errors && body.error.errors[0] && body.error.errors[0].reason) || '';
+    const busy = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate|limit|quota/i.test(reason));
+    if (busy && attempt < 8) { slowed++; if (performance.now() - lastSlow > 3000) { gap = Math.min(1500, gap * 1.5); lastSlow = performance.now(); } streak = 0; await sleep(Math.min(32000, 1000 * 2 ** attempt) + Math.random() * 500); continue; }
+    if (r.status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(JSON.stringify(body))) throw new Error('The Gmail API is not turned on in the Google Cloud project behind this page.');
+    throw new Error('Gmail answered with an error (' + r.status + (body.error && body.error.message ? ': ' + body.error.message : '') + ').');
+  }
+}
+
+function parseFrom(s){
+  const m = s.match(/<([^<>]*)>\s*$/);
+  const addr = (m ? m[1] : s).trim().toLowerCase();
+  const name = m ? s.slice(0, m.index).trim().replace(/^"(.*)"$/, '$1').trim() : '';
+  return {addr: addr || '(no sender)', name};
+}
+function add(m, g){
+  const h = {};
+  for (const x of (m.payload && m.payload.headers) || []) h[x.name.toLowerCase()] = x.value;
+  const L = new Set(m.labelIds || []);
+  const c = (g && g !== 'mixed') ? g : (L.has('TRASH') ? 'trash' : L.has('SPAM') ? 'spam' : L.has('CATEGORY_PROMOTIONS') ? 'promotions' : L.has('CATEGORY_SOCIAL') ? 'social' : L.has('CATEGORY_UPDATES') ? 'updates' : L.has('CATEGORY_FORUMS') ? 'forums' : 'primary');
+  const f = parseFrom(h.from || '');
+  const rec = {s: Number(m.sizeEstimate) || 0, t: Number(m.internalDate) || 0, c, st: L.has('STARRED'), a: f.addr, n: f.name, u: !!h['list-unsubscribe']};
+  if (rec.s >= KEEP) { rec.j = h.subject || '(no subject)'; rec.id = (h['message-id'] || '').trim().replace(/^<|>$/g, ''); }
+  msgs.push(rec);
+  const t = strata[g] || strata[c];
+  if (t) { const x = rec.s / MB; t.real++; t.sum += x; t.sum2 += x * x; }
+}
+// Reading order that spreads evenly over the whole mailbox: any first stretch is a fair sample of all of it.
+function spread(n){
+  const out = [];
+  let bits = 0;
+  while ((1 << bits) < n) bits++;
+  for (let i = 0; i < (1 << bits); i++){
+    let r = 0;
+    for (let b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b);
+    if (r < n) out.push(r);
+  }
+  return out;
+}
+// How much email sizes vary inside a group. Until a group has many reads, its own spread is pulled toward the spread
+// of everything read so far: a few reads can easily miss the rare huge attachment and look calmer than they are.
+function spreadOf(t){
+  let S = 0, S2 = 0, R = 0;
+  for (const u of Object.values(strata)) { S += u.sum; S2 += u.sum2; R += u.real; }
+  const pooled = R > 1 ? Math.max(0, (S2 - S * S / R) / (R - 1)) : 1;
+  const own = t.real >= 2 ? Math.max(0, (t.sum2 - t.sum * t.sum / t.real) / (t.real - 1)) : pooled;
+  return (t.real * own + 50 * pooled) / (t.real + 50);
+}
+// 95% margin for the total size, worked out from what each group's sample shows so far.
+function margin(){
+  let T = 0, V = 0;
+  for (const t of Object.values(strata)){
+    if (!t.N) continue;
+    if (!t.real) return null;
+    T += t.sum / t.real * t.N;
+    if (t.read < t.N) V += t.N * t.N * spreadOf(t) / t.real * (1 - t.read / t.N);
+  }
+  return T ? 1.96 * Math.sqrt(V) / T : null;
+}
+const quality = () => { const m = margin(); return m === null ? 'first estimate' : m > 0.35 ? 'rough estimate' : m > 0.15 ? 'fair estimate' : m > 0.07 ? 'good estimate' : 'close estimate'; };
+const marginText = () => { const m = margin(); return m === null ? '' : 'total likely within ±' + Math.max(1, Math.round(m * 100)) + '%'; };
+// How many emails each read stands for, in each group.
+function weights(){
+  const W = {}, mx = strata.mixed;
+  for (const g of GROUPS) { const t = mx || strata[g]; W[g] = (!demo && t && t.read) ? t.N / t.read : 1; }
+  return W;
+}
+function resetPlan(){ plan.clear(); planReg.clear(); renderPlan(); }
+
+/* ---------- views ---------- */
+function setMode(m){
+  const app = m === 'app';
+  document.body.classList.toggle('app', app);
+  $('#appbar').hidden = !app;
+  $('#who').textContent = demo ? 'Sample data' : acct;
+  $('#backRes').hidden = app || !(msgs.length || scanning);
+  $('#progress').hidden = !app || demo || !(scanning || total);
+  $('#results').hidden = !app || !msgs.length;
+  renderPlan();
+  window.scrollTo({top:0});
+}
+function showTab(t){
+  curTab = t;
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  document.querySelectorAll('.tabp').forEach(p => { p.hidden = p.id !== 'tab-' + t; });
+  const top = $('.rtop').getBoundingClientRect().bottom + window.scrollY - (innerWidth >= 900 ? $('#appbar').offsetHeight : 0);
+  if (window.scrollY > top) window.scrollTo({top});
+  renderPlan();
+}
+
+/* ---------- scanning ---------- */
+async function scan(){
+  msgs = []; total = 0; done = 0; missing = 0; stopped = false; scanning = true; demo = false; showN = 20; gap = 60; slowed = 0; tabNote = '';
+  strata = {}; requeue = [];
+  resetPlan();
+  document.body.classList.add('scanning');
+  $('#sampleBanner').hidden = true;
+  setMode('app'); showTab('overview');
+  $('#stop').hidden = false; $('#again').hidden = true; $('#keep').hidden = true; $('#resume').hidden = true;
+  $('#pbar').style.width = '0%'; $('#ppct').textContent = '0%'; $('#pqual').textContent = '';
+  progress('Connecting to Gmail', 'Signed in. Getting ready…');
+  try {
+    const prof = await api('profile', 'fields=emailAddress,messagesTotal');
+    if (!prof) return finish();
+    acct = selfAddr = String(prof.emailAddress || '').toLowerCase();
+    $('#who').textContent = acct;
+    const guess = Number(prof.messagesTotal) || 0;
+    const all = [], found = {};
+    const list = async (params, out) => {
+      let page = '';
+      do {
+        const p = new URLSearchParams(Object.assign({maxResults:'500', fields:'messages(id),nextPageToken'}, params));
+        if (page) p.set('pageToken', page);
+        const r = await api('messages', p.toString());
+        if (!r) break;
+        for (const m of r.messages || []) out.push(m.id);
+        page = r.nextPageToken;
+        if (out === all && !stopped) {
+          progress('Counting your emails', num(all.length) + (guess > all.length ? ' of about ' + num(guess) : '') + ' found and sorted by Gmail tab. This takes about a minute.');
+          if (guess) $('#pbar').style.width = Math.min(100, all.length / guess * 100).toFixed(1) + '%';
+        }
+      } while (page && !stopped);
+    };
+    const byLabel = {promotions:'CATEGORY_PROMOTIONS', social:'CATEGORY_SOCIAL', updates:'CATEGORY_UPDATES', forums:'CATEGORY_FORUMS', spam:'SPAM', trash:'TRASH'};
+    for (const g in byLabel) found[g] = [];
+    const listErrors = [];
+    const one = g => list(g === 'trash' || g === 'spam' ? {labelIds: byLabel[g], includeSpamTrash: 'true'} : {labelIds: byLabel[g]}, found[g])
+      .catch(e => { found[g] = null; listErrors.push(e.message); });
+    // Two requests at a time at most: the full list, and the tabs one after another (gentler on Gmail's limits).
+    await Promise.all([
+      list({includeSpamTrash: 'true'}, all),
+      (async () => { for (const g of ['trash', 'spam', 'promotions', 'social', 'updates', 'forums']) if (!stopped) await one(g); })()
+    ]);
+    if (stopped) return finish();
+    const group = (g, ids) => ({g, ids, N: ids.length, order: spread(ids.length), pos: 0, picked: 0, read: 0, real: 0, sum: 0, sum2: 0});
+    strata = {};
+    if (Object.values(found).every(Boolean)) {
+      const where = new Map(), lists = {};
+      for (const g in byLabel) for (const id of found[g]) where.set(id, g);   // Trash and Spam are listed last, so they win
+      for (const g of GROUPS) lists[g] = [];
+      for (const id of all) lists[where.get(id) || 'primary'].push(id);
+      for (const g of GROUPS) strata[g] = group(g, lists[g]);
+    } else {
+      // Gmail would not list one of the tabs: carry on without sorting by tab (estimates are a little rougher).
+      strata.mixed = group('mixed', all.slice());
+      tabNote = 'Sorting by Gmail tab did not work this time (Gmail said: ' + listErrors[0] + '), so estimates are a little rougher.';
+    }
+    total = all.length;
+    $('#pbar').style.width = '0%';
+    await readAll();
+  } catch(e){ failed(e); }
+}
+// Pick the next email: from the group where one more read shrinks the uncertainty most. Groups whose sizes vary a lot
+// (attachments) get more reads than uniform ones (promotions). Inside a group, reads are spread across time.
+function nextPick(){
+  if (requeue.length) return requeue.pop();
+  let best = null, bestV = -1;
+  for (const t of Object.values(strata)){   // first, a few reads from every group, however small, so no group shows as empty
+    if (t.pos < t.N && t.picked < 3) { t.picked++; return {g: t.g, id: t.ids[t.order[t.pos++]]}; }
+  }
+  for (const t of Object.values(strata)){
+    if (t.pos >= t.N) continue;
+    const v = t.N * t.N * spreadOf(t) / ((t.picked + 1) * (t.picked + 2));
+    if (v > bestV) { bestV = v; best = t; }
+  }
+  if (!best) return null;
+  best.picked++;
+  return {g: best.g, id: best.ids[best.order[best.pos++]]};
+}
+// Read emails, starting from wherever the last run stopped.
+async function readAll(){
+  t0 = performance.now(); doneAtStart = done; gap = PACE;
+  const tick = setInterval(() => { progress(); if (msgs.length && performance.now() - lastRender > 2500) render(); }, 500);
+  try {
+    await Promise.all(Array.from({length: 4}, async () => {
+      while (!stopped){
+        const p = nextPick();
+        if (!p) break;
+        const m = await api('messages/' + encodeURIComponent(p.id), 'format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-Unsubscribe&metadataHeaders=Message-ID&fields=id,labelIds,sizeEstimate,internalDate,payload/headers');
+        if (m) { add(m, p.g); strata[p.g].read++; done++; }
+        else if (stopped) requeue.push(p);   // interrupted by Stop: read it next time
+        else { missing++; strata[p.g].read++; done++; }
+      }
+    }));
+  } finally { clearInterval(tick); }
+  finish();
+}
+function failed(e){
+  stopped = true; scanning = false; document.body.classList.remove('scanning');
+  progress('Scan stopped', e.message);
+  $('#stop').hidden = true; $('#again').hidden = false; $('#keep').hidden = !(total && done < total);
+  if (msgs.length) render();
+}
+function finish(){
+  scanning = false; document.body.classList.remove('scanning');
+  $('#stop').hidden = true; $('#again').hidden = false; $('#keep').hidden = !(total > 0 && done < total);
+  if (!msgs.length) { progress(stopped ? 'Scan stopped' : 'Scan complete', stopped ? 'The scan was stopped before any emails were read.' : 'No emails were found to scan.'); return; }
+  const mins = (performance.now() - t0) / 60000;  // time of the latest run
+  if (stopped && done < total) progress('Scan paused', 'Showing estimates from ' + num(done) + ' of ' + num(total) + ' emails. Click "Keep scanning" to carry on from here; nothing already read is lost.');
+  else progress('Scan complete', 'Read all ' + plural(total, 'email') + ' in ' + (mins < 1 ? 'under a minute' : dur(mins * 60)) + '.');
+  $('#pqual').textContent = done >= total ? 'Exact numbers' : 'Results are a ' + quality() + (marginText() ? ' (' + marginText() + ')' : '');
+  if (done >= total) { $('#pbar').style.width = '100%'; $('#ppct').textContent = '100%'; }
+  render();
+}
+function progress(title, text){
+  if (title) $('#ptitle').textContent = title;
+  if (text !== undefined) { $('#ptext').textContent = text; return; }
+  if (!total) return;
+  const el = (performance.now() - t0) / 1000, rate = (done - doneAtStart) / Math.max(el, 1), left = (total - done) / Math.max(rate, 0.1);
+  if (!resumeWait) $('#ptitle').textContent = 'Reading emails across your whole mailbox';
+  const pct = done / total * 100;
+  $('#pbar').style.width = pct.toFixed(1) + '%';
+  $('#ppct').textContent = (pct < 1 && done ? pct.toFixed(1) : Math.floor(pct)) + '%';
+  if (done) $('#pqual').textContent = 'Results so far: ' + quality() + (marginText() ? ' · ' + marginText() : '');
+  if (!resumeWait) $('#ptext').textContent = num(done) + ' of ' + num(total) + ' emails read' + (done > 30 ? ' · exact numbers in about ' + dur(left) : '') + (slowed ? ' · Gmail asked to slow down ' + plural(slowed, 'time') : '') + '. You can stop whenever the estimate is good enough.' + (tabNote ? ' ' + tabNote : '');
+}
+
+/* ---------- filters, commands and the plan ---------- */
+function filt(){
+  const a = $('#age').value, days = AGES[a] || 0, skip = $('#star').checked;
+  return {txt: [a ? 'older_than:' + a : '', skip ? '-is:starred' : ''].filter(Boolean).join(' '), cut: days ? Date.now() - days * 864e5 : 0, skip};
+}
+const join = (base, txt) => txt ? base + ' ' + txt : base;
+function reg(kind, id, val, base, label, F){
+  const txt = kind === 'msg' ? '' : F.txt;
+  const key = kind + '|' + id + '|' + txt;
+  planReg.set(key, {key, kind, val, base, txt, q: join(base, txt), label, f: {cut: F.cut, skip: F.skip}});
+  return key;
+}
+function tester(it){
+  const f = it.f, ok = m => m.c !== 'trash' && m.c !== 'spam' && !(f.cut && m.t >= f.cut) && !(f.skip && m.st);
+  if (it.kind === 'from') return m => m.a === it.val && ok(m);
+  if (it.kind === 'cat') return m => m.c === it.val && ok(m);
+  if (it.kind === 'size') return m => m.s >= it.val.min && m.s < it.val.max && ok(m);
+  return m => m === it.val;
+}
+const A = () => est ? '≈ ' : '';
+const amount = (s, n) => A() + fmt(s * K) + ' · ' + (est ? 'about ' : '') + plural(n * K, 'email');
+const gmail = hash => 'https://mail.google.com/mail/' + (acct ? '?authuser=' + encodeURIComponent(acct) : '') + '#' + hash;
+const searchUrl = q => gmail('search/' + encodeURIComponent(q).replace(/%20/g, '+'));
+const planBtn = key => { const on = plan.has(key); return '<button type="button" class="btn sm pl' + (on ? ' on' : '') + '" data-plan="' + esc(key) + '" aria-pressed="' + on + '">' + icon(on ? 'ic-done' : 'ic-plus', 14) + '<span>' + (on ? 'In plan' : 'Add to plan') + '</span></button>'; };
+const cmd = (q, key, rm) => '<div class="cmd"><code>' + q.split(' ').map(t => '<span class="tk">' + esc(t) + '</span>').join(' ') + '</code><span class="cmd-b"><button type="button" class="btn sm" data-copy="' + esc(q) + '">' + icon('ic-copy', 14) + '<span>Copy</span></button><a class="btn sm" href="' + esc(searchUrl(q)) + '" target="_blank" rel="noopener">Open in Gmail' + icon('ic-ext', 13) + '</a>' + (key ? planBtn(key) : '') + (rm ? '<button type="button" class="btn sm ghost" data-unplan="' + esc(rm) + '">Remove</button>' : '') + '</span></div>';
+const card = (title, v, text, extra, kind, go) => '<article class="card">' + (kind ? '<p class="kind">' + esc(kind) + '</p>' : '') + '<h3>' + esc(title) + '</h3><p class="big">' + A() + fmt(v.s * K) + '</p><p class="muted">' + (est && !v.x ? 'About ' : '') + plural(v.n * K, 'email') + (text ? '. ' + esc(text) : '') + '</p>' + (extra || '') + (go ? '<button type="button" class="go" data-go="' + go[0] + '">' + esc(go[1]) + ' →</button>' : '') + '</article>';
+
+function planTotals(){
+  const items = [...plan.values()], tests = items.map(tester), per = items.map(() => ({s:0, n:0})), W = weights();
+  let s = 0, n = 0;
+  for (const m of msgs){
+    const w = W[m.c] || 1;
+    let hit = false, onlyOne = true;   // a single chosen email stands for itself, not for others like it
+    for (let i = 0; i < tests.length; i++) if (tests[i](m)) {
+      const wi = items[i].kind === 'msg' ? 1 : w;
+      per[i].s += m.s * wi; per[i].n += wi; hit = true;
+      if (items[i].kind !== 'msg') onlyOne = false;
+    }
+    if (hit) { const ww = onlyOne ? 1 : w; s += m.s * ww; n += ww; }
+  }
+  return {items, per, s, n};
+}
+function combos(items){
+  const groups = new Map();
+  for (const it of items){ const g = it.kind === 'msg' ? '#msg' : it.txt; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); }
+  const out = [];
+  for (const [g, list] of groups){
+    for (let i = 0; i < list.length; i += 20){
+      const part = list.slice(i, i + 20);
+      if (part.length < 2) continue;
+      const inner = '{' + part.map(it => it.base.includes(' ') ? '(' + it.base + ')' : it.base).join(' ') + '}';
+      out.push(g === '#msg' ? inner : join(inner, g));
+    }
+  }
+  return out;
+}
+function planText(){
+  const {items, per} = planTotals(), all = combos(items);
+  const L = ['Gmail cleanup plan', 'Made with Mailbox Space Saver on ' + new Date().toLocaleDateString(undefined, {dateStyle:'long'}) + (acct ? ' for ' + acct : ''), '',
+    'How to use: paste a command into the Gmail search bar, check the results, select all, and click the bin. When you are done, open Trash and click "Empty Trash now".', ''];
+  items.forEach((it, i) => {
+    const sz = fmt(per[i].s);
+    L.push((i + 1) + '. ' + it.label + ' (' + (est && it.kind !== 'msg' ? 'estimated ' : 'about ') + sz + ' when planned)'); L.push('   ' + it.q); L.push('');
+  });
+  if (all.length) { L.push('All in one go (check the results carefully before deleting):'); all.forEach(q => L.push('   ' + q)); L.push(''); }
+  L.push('Note: "older_than" counts back from the day you run the command, so later runs may find a few more emails.');
+  return L.join('\n');
+}
+function renderPlan(){
+  const body = $('#planBody'), dock = $('#dock');
+  $('#planCount').hidden = !plan.size; $('#planCount').textContent = plan.size;
+  const showDock = plan.size > 0 && document.body.classList.contains('app') && curTab !== 'plan' && !$('#results').hidden;
+  dock.hidden = !showDock; document.body.classList.toggle('has-dock', showDock);
+  if (!plan.size){
+    body.innerHTML = '<p class="empty" style="margin:0">Nothing in your plan yet. Press "Add to plan" next to any suggestion in the other tabs.</p>';
+    return;
+  }
+  const t = planTotals(), all = combos(t.items);
+  const inCombo = all.reduce((k, q) => k + (q.match(/^\{(.*)\}/)[1].match(/(\([^)]*\)|\S+)/g) || []).length, 0);
+  const comboNote = inCombo === t.items.length && all.length === 1 ? 'This one search covers your whole plan.' : 'Joins ' + inCombo + ' of your ' + t.items.length + ' commands into ' + (all.length === 1 ? 'one search' : all.length + ' searches') + ' (only commands with the same filters can be joined).';
+  const one = (it, v) => it.kind === 'msg' ? fmt(it.val.s) + ' · 1 email' : amount(v.s, v.n);
+  body.innerHTML = '<p class="ptot"><b>' + A() + fmt(t.s * K) + '</b><span class="muted">could be freed (each email counted once)' + (est ? ', estimated from the emails read so far' : '') + '</span></p>'
+    + '<ol class="plist">' + t.items.map((it, i) => '<li><div class="ph"><strong>' + esc(it.label) + '</strong><span>' + one(it, t.per[i]) + '</span></div>' + cmd(it.q, '', it.key) + '</li>').join('') + '</ol>'
+    + (all.length ? '<div class="combo"><h3>All in one go</h3><p class="muted" style="margin:0 0 4px;font-size:14.5px">' + esc(comboNote) + ' Check the results carefully before deleting.</p>' + all.map(q => cmd(q)).join('') + '</div>' : '')
+    + '<div class="pact"><button type="button" class="btn pri" data-copy="' + esc(planText()) + '">' + icon('ic-copy', 15) + '<span>Copy whole plan</span></button><button type="button" class="btn" id="dl">Download as text file</button><button type="button" class="btn ghost" id="clearPlan">Clear plan</button></div>'
+    + '<p class="muted" style="margin:12px 0 0;font-size:14px">Downloading saves the plan as a file on this device only.</p>';
+  $('#dockN').textContent = plural(plan.size, 'command');
+  $('#dockS').textContent = A() + fmt(t.s * K);
+}
+function syncPlanButtons(){
+  document.querySelectorAll('[data-plan]').forEach(b => {
+    const on = plan.has(b.getAttribute('data-plan'));
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.innerHTML = icon(on ? 'ic-done' : 'ic-plus', 14) + '<span>' + (on ? 'In plan' : 'Add to plan') + '</span>';
+  });
+}
+
+/* ---------- working out the numbers ---------- */
+function compute(){
+  const F = filt(), W = weights();
+  const cat = Object.fromEntries(CATS.map(c => [c.k, {s:0, n:0}]));
+  const bk = BUCKETS.map(b => ({...b, s:0, n:0}));
+  const pick = Object.fromEntries(CATS.filter(c => c.q).map(c => [c.k, {s:0, n:0}]));
+  const snd = new Map(), big = [];
+  let all = 0;
+  for (const m of msgs){
+    const w = W[m.c] || 1, sw = m.s * w;
+    all += sw; cat[m.c].s += sw; cat[m.c].n += w;
+    if (m.c === 'trash' || m.c === 'spam') continue;
+    if (F.cut && m.t >= F.cut) continue;
+    if (F.skip && m.st) continue;
+    let e = snd.get(m.a);
+    if (!e) { e = {a:m.a, n:m.n, s:0, c:0, u:false, last:0}; snd.set(m.a, e); }
+    e.s += sw; e.c += w; if (m.u) e.u = true; if (m.t > e.last) { e.last = m.t; if (m.n) e.n = m.n; }
+    for (const b of bk) if (m.s >= b.min && m.s < b.max) { b.s += sw; b.n += w; break; }
+    if (pick[m.c]) { pick[m.c].s += sw; pick[m.c].n += w; }
+    if (m.j !== undefined) big.push(m);
+  }
+  big.sort((x, y) => y.s - x.s);
+  return {F, all, cat, bk, pick, big: big.slice(0, 15), senders: [...snd.values()].sort((x, y) => y.s - x.s)};
+}
+
+/* ---------- drawing the results ---------- */
+function render(){
+  lastRender = performance.now();
+  if (!document.body.classList.contains('app')) return;
+  est = !demo && total > 0 && done < total;
+  K = 1;   // each email already carries its group's weight
+  const mt = marginText();
+  const exact = g => (!demo && strata[g]) ? {s: 0, n: strata[g].N, x: true} : null;
+  const r = compute(), F = r.F;
+  planReg.clear();
+  $('#results').hidden = false;
+  $('#estLine').textContent = demo ? 'From ' + plural(msgs.length, 'email') + ' in a made-up mailbox' : est ? 'Estimated from ' + num(done) + ' of ' + num(total) + ' emails (' + quality() + (mt ? ', ' + mt : '') + ')' : 'Exact numbers from all ' + plural(total, 'email');
+  $('#hero').textContent = A() + fmt(r.all * K);
+  $('#heroSub').textContent = demo ? 'in ' + plural(msgs.length, 'email') : est ? 'across all ' + plural(total, 'email') + ', estimated' : 'in ' + plural(total, 'email');
+  const part = $('#partial');
+  part.hidden = !(scanning || est || missing);
+  part.textContent = scanning ? 'Still scanning: sizes marked ≈ are estimates that get more exact as more emails are read.' : est ? 'The scan was stopped, so sizes marked ≈ are estimates from part of your mailbox. The Gmail commands are exact either way.' : missing ? num(missing) + ' emails could not be read (usually deleted during the scan).' : '';
+
+  const segs = CATS.filter(c => r.cat[c.k].s > 0);
+  $('#bar').innerHTML = segs.map(c => {
+    const v = r.cat[c.k], p = r.all ? v.s / r.all * 100 : 0;
+    const label = c.name + ': ' + A() + fmt(v.s * K) + ', ' + Math.round(p) + '%';
+    return '<div class="seg" role="listitem" style="flex:' + p.toFixed(3) + ' 1 0;background:var(--s' + c.n + ');color:var(--t' + c.n + ')" title="' + esc(label) + '" aria-label="' + esc(label) + '">' + (p >= 7 ? Math.round(p) + '%' : '') + '</div>';
+  }).join('');
+  $('#legend').innerHTML = segs.map(c => '<li><i style="background:var(--s' + c.n + ')"></i><b>' + esc(c.name) + '</b><span>' + A() + fmt(r.cat[c.k].s * K) + '</span></li>').join('');
+
+  // keys for every suggestion, shared by all tabs
+  const bks = r.bk.map((b, i) => ({b, i})).filter(x => x.b.n);
+  const cs = CATS.filter(c => c.q && r.pick[c.k].n);
+  const top = r.senders.slice(0, showN);
+  const sKey = e => {
+    const self = selfAddr && e.a === selfAddr, name = self ? 'You (sent mail)' : e.n || e.a;
+    const base = self ? 'from:me' : e.a.includes('@') ? 'from:' + e.a : '';
+    return {name, base, key: base ? reg('from', e.a, e.a, base, name, F) : ''};
+  };
+
+  // overview: the three biggest opportunities
+  const opts = [];
+  const s0 = r.senders.find(e => sKey(e).base);
+  if (s0) { const k = sKey(s0); opts.push({s: s0.s, html: card(k.name, {s: s0.s, n: s0.c}, 'Your biggest sender', cmd(join(k.base, F.txt), k.key), 'Sender', ['senders', 'See all senders'])}); }
+  const b0 = bks.slice().sort((x, y) => y.b.s - x.b.s)[0];
+  if (b0) { const k = reg('size', b0.i, b0.b, b0.b.q, b0.b.name, F); opts.push({s: b0.b.s, html: card(b0.b.name, b0.b, '', cmd(join(b0.b.q, F.txt), k), 'Big emails', ['big', 'See the largest emails'])}); }
+  const c0 = cs.slice().sort((x, y) => r.pick[y.k].s - r.pick[x.k].s)[0];
+  if (c0) { const k = reg('cat', c0.k, c0.k, c0.q, c0.name + ' tab', F); opts.push({s: r.pick[c0.k].s, html: card(c0.name + ' tab', r.pick[c0.k], CAT_TIP[c0.k], cmd(join(c0.q, F.txt), k), 'Gmail tab', ['wins', 'See all quick wins'])}); }
+  $('#picks').innerHTML = opts.length ? opts.sort((x, y) => y.s - x.s).map(o => o.html).join('') : '<p class="empty">Nothing matches the filters yet. Try a shorter age above.</p>';
+
+  let w = '';
+  const tidy = [];
+  const tv = exact('trash') ? Object.assign(exact('trash'), {s: r.cat.trash.s}) : r.cat.trash;
+  const sv = exact('spam') ? Object.assign(exact('spam'), {s: r.cat.spam.s}) : r.cat.spam;
+  if (tv.n) tidy.push(card('Trash', tv, 'Already deleted, but still using space until Gmail empties it.', '<div class="cmd"><span class="cmd-b"><a class="btn sm" href="' + esc(gmail('trash')) + '" target="_blank" rel="noopener">Open Trash' + icon('ic-ext', 13) + '</a></span><p class="muted" style="font-size:14px">Click "Empty Trash now" at the top.</p></div>'));
+  if (sv.n) tidy.push(card('Spam', sv, 'Safe to clear.', '<div class="cmd"><span class="cmd-b"><a class="btn sm" href="' + esc(gmail('spam')) + '" target="_blank" rel="noopener">Open Spam' + icon('ic-ext', 13) + '</a></span><p class="muted" style="font-size:14px">Click "Delete all spam messages now".</p></div>'));
+  if (tidy.length) w += '<p class="sub">Trash and spam</p><div class="grid">' + tidy.join('') + '</div>';
+  w += '<p class="sub">Big emails</p>' + (bks.length ? '<div class="grid">' + bks.map(({b, i}) => { const k = reg('size', i, b, b.q, b.name, F); return card(b.name, b, '', cmd(join(b.q, F.txt), k)); }).join('') + '</div>' : '<p class="empty">No emails over 1 MB match the filters yet.</p>');
+  w += '<p class="sub">Whole Gmail tabs</p>' + (cs.length ? '<div class="grid">' + cs.map(c => { const k = reg('cat', c.k, c.k, c.q, c.name + ' tab', F); return card(c.name, r.pick[c.k], CAT_TIP[c.k], cmd(join(c.q, F.txt), k)); }).join('') + '</div>' : '<p class="empty">No Promotions, Social, Updates or Forums emails match the filters. These tabs only fill up if inbox tabs are turned on in Gmail.</p>');
+  $('#wins').innerHTML = w;
+
+  const max = top.length ? top[0].s : 1;
+  $('#senders').innerHTML = top.length ? top.map(e => {
+    const k = sKey(e);
+    return '<tr><td data-l="Sender"><b>' + esc(k.name) + '</b><span class="addr">' + esc(e.a) + '</span>' + (e.u ? '<span class="tag">Mailing list · unsubscribe first</span>' : '') + '</td><td class="r" data-l="Emails">' + (est ? '≈ ' : '') + num(e.c * K) + '</td><td class="r" data-l="Space">' + A() + fmt(e.s * K) + '<span class="meter"><i style="width:' + (e.s / max * 100).toFixed(1) + '%"></i></span></td><td data-l="Command">' + (k.base ? cmd(join(k.base, F.txt), k.key) : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="4" class="muted">No emails match the filters. Try a shorter age above.</td></tr>';
+  const more = $('#moreS');
+  more.hidden = r.senders.length <= showN;
+  more.textContent = 'Show ' + Math.min(20, r.senders.length - showN) + ' more senders';
+
+  $('#bigTitle').textContent = est ? 'Largest emails found so far' : 'Largest single emails';
+  $('#bigIntro').textContent = (est ? 'Only emails already read are listed; more appear as the scan continues. ' : '') + 'Usually photos, videos or scanned documents. Save any attachment you want to keep before deleting.';
+  $('#big').innerHTML = r.big.map(m => {
+    let k = '', q;
+    if (m.id) { q = 'rfc822msgid:' + m.id; k = reg('msg', m.id, m, q, m.j, F); }
+    else q = join('from:' + m.a + ' larger:' + Math.max(1, Math.floor(m.s / MB)) + 'M', F.txt);
+    return '<tr><td data-l="Email"><b>' + esc(m.j) + '</b><span class="addr">' + esc(m.n ? m.n + ' · ' + m.a : m.a) + '</span></td><td class="r" data-l="Date">' + esc(day(m.t)) + '</td><td class="r" data-l="Size">' + fmt(m.s) + '</td><td data-l="Command">' + cmd(q, k) + '</td></tr>';
+  }).join('');
+  $('#bigEmpty').hidden = r.big.length > 0;
+  renderPlan();
+}
+
+/* ---------- sample mailbox ---------- */
+function sample(){
+  let seed = 20261208;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const now = Date.now(), year = 365 * 864e5;
+  selfAddr = 'you@sample-mail.net'; acct = '';
+  const S = [
+    ['Northwind Outfitters', 'deals@northwindoutfitters.com', 'promotions', 1100, 45, 1, ['Weekend sale']],
+    ['The Morning Ledger', 'briefing@morningledger.news', 'updates', 1500, 70, 1, ['Your morning briefing']],
+    ['Pixel Lane Photos', 'share@pixellane.photos', 'social', 140, 6200, 0, ['New photos were shared with you', 'Your album "Lake trip" is ready', 'Highlights from last year']],
+    ['Harbor Bank', 'alerts@harborbank.com', 'updates', 700, 28, 0, ['Your statement is ready']],
+    ['Circle Social', 'notify@circlesocial.app', 'social', 1800, 22, 1, ['You have new notifications']],
+    ['Alex Morgan', 'alex@morganbuilds.co', 'primary', 80, 4800, 0, ['Site photos and revised plans', 'Invoice with photos attached', 'Kitchen layout drawings']],
+    ['Trackline', 'noreply@trackline.io', 'updates', 900, 35, 1, ['Weekly project summary']],
+    ['Green Thumb Forum', 'digest@greenthumbforum.org', 'forums', 500, 55, 1, ['Daily digest']],
+    ['Sunday Market', 'hello@sundaymarket.shop', 'promotions', 650, 120, 1, ['Fresh this week']],
+    ['Cloud Scan', 'scans@cloudscan.app', 'primary', 60, 9000, 0, ['Scanned document', 'Scanned tax papers', 'Scan from your printer']],
+    ['', selfAddr, 'primary', 700, 300, 0, ['Photos from the weekend', 'Signed lease (PDF)', 'Video from the party']],
+    ['Travel Deals Daily', 'offers@traveldealsdaily.com', 'promotions', 900, 90, 1, ['Flash fares']],
+    ['Prize Center', 'win@prize-center.biz', 'spam', 250, 15, 0, ['You have won']]
+  ];
+  msgs = [];
+  S.forEach(([name, a, c, count, avg, list, subj], si) => {
+    for (let i = 0; i < count; i++){
+      let s = avg * KB * (0.3 + 1.4 * rnd());
+      if (avg > 1000 && rnd() < 0.15) s *= 3;
+      const rec = {s: Math.round(s), t: Math.round(now - rnd() ** 1.4 * 6 * year), c: rnd() < 0.03 && c !== 'spam' ? 'trash' : c, st: rnd() < 0.02, a, n: name, u: !!list};
+      if (rec.s >= KEEP) { rec.j = subj[i % subj.length]; rec.id = si + '.' + i + '@sample-mail.net'; }
+      msgs.push(rec);
+    }
+  });
+}
+
+/* ---------- buttons ---------- */
+$('#go').addEventListener('click', async () => {
+  note('');
+  if (showSetup()) { $('#setup').scrollIntoView({behavior:'smooth'}); note(isFile ? 'Google sign-in needs a web address. Follow the setup steps below.' : 'Add a Google Client ID first. The steps are below.'); return; }
+  if (scanning) { setMode('app'); render(); return; }
+  try { await loadGis(); await getToken(); }
+  catch(e){ note(e.message); return; }
+  scan();
+});
+$('#demo').addEventListener('click', () => {
+  if (scanning) return;
+  if (token) cancelAccess();
+  stopped = false; total = 0; done = 0; missing = 0; demo = true; showN = 20;
+  strata = {}; requeue = [];
+  resetPlan(); sample();
+  $('#sampleBanner').hidden = false;
+  setMode('app'); showTab('overview'); render();
+});
+$('#backRes').addEventListener('click', () => { setMode('app'); render(); });
+$('#toStart').addEventListener('click', () => setMode('start'));
+$('#stop').addEventListener('click', () => { stopped = true; if (resumeWait) resumeWait.release(); });
+$('#again').addEventListener('click', () => $('#go').click());
+$('#keep').addEventListener('click', async () => {
+  if (scanning || !total || done >= total) return;
+  if (Date.now() > tokenExp - 60000) {   // sign-in ran out while paused: renew it on this click
+    try { await loadGis(); await getToken(); } catch(e){ $('#ptext').textContent = e.message; return; }
+  }
+  stopped = false; scanning = true; document.body.classList.add('scanning');
+  $('#stop').hidden = false; $('#again').hidden = true; $('#keep').hidden = true;
+  progress('Reading emails across your whole mailbox', 'Carrying on from ' + num(done) + ' of ' + num(total) + '…');
+  try { await readAll(); } catch(e){ failed(e); }
+});
+$('#age').addEventListener('change', () => { showN = 20; render(); });
+$('#star').addEventListener('change', render);
+$('#moreS').addEventListener('click', () => { showN += 20; render(); });
+// Tell Google to cancel this page's access. A beacon still gets sent while the tab is closing.
+function cancelAccess(){
+  if (!token) return false;
+  const t = token; token = ''; tokenExp = 0;
+  const body = new URLSearchParams({token: t});
+  let sent = false;
+  try { sent = navigator.sendBeacon('https://oauth2.googleapis.com/revoke', body); } catch(e){}
+  if (!sent) try { fetch('https://oauth2.googleapis.com/revoke', {method:'POST', mode:'no-cors', keepalive:true, body}); } catch(e){}
+  return true;
+}
+function wipe(){
+  stopped = true; scanning = false; document.body.classList.remove('scanning');
+  if (resumeWait) resumeWait.release();
+  msgs = []; acct = selfAddr = ''; total = done = 0; demo = false;
+  strata = {}; requeue = [];
+  resetPlan(); setMode('start');
+}
+function signOut(){
+  cancelAccess(); wipe();
+  note('Signed out. Google access was cancelled, and the results and your plan were erased from this tab.');
+}
+$('#signout').addEventListener('click', signOut);
+$('#signout2').addEventListener('click', signOut);
+// Closing or leaving the tab cancels Google access and erases real results.
+let leftWithData = false;
+window.addEventListener('pagehide', () => {
+  const had = cancelAccess();
+  if (!demo && msgs.length) { wipe(); leftWithData = true; } else if (had) leftWithData = true;
+});
+window.addEventListener('pageshow', e => {
+  if (e.persisted && leftWithData) { leftWithData = false; note('You left the page, so Google access was cancelled and your results were erased.'); }
+});
+document.addEventListener('click', async ev => {
+  const tb = ev.target.closest('[data-tab],[data-go]');
+  if (tb) { showTab(tb.dataset.tab || tb.dataset.go); return; }
+  const pb = ev.target.closest('[data-plan]');
+  if (pb) {
+    const key = pb.getAttribute('data-plan');
+    if (plan.has(key)) plan.delete(key);
+    else if (planReg.has(key)) plan.set(key, planReg.get(key));
+    syncPlanButtons(); renderPlan();
+    return;
+  }
+  const ub = ev.target.closest('[data-unplan]');
+  if (ub) { plan.delete(ub.getAttribute('data-unplan')); syncPlanButtons(); renderPlan(); return; }
+  if (ev.target.closest('#clearPlan')) { plan.clear(); syncPlanButtons(); renderPlan(); return; }
+  if (ev.target.closest('#dl')) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([planText()], {type:'text/plain'}));
+    a.download = 'gmail-cleanup-plan.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    return;
+  }
+  const b = ev.target.closest('[data-copy]');
+  if (!b) return;
+  const text = b.getAttribute('data-copy');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch(_){}
+    ta.remove();
+  }
+  const lab = b.querySelector('span') || b;
+  if (!b.dataset.label) b.dataset.label = lab.textContent;
+  lab.textContent = ok ? 'Copied' : 'Select the text to copy';
+  clearTimeout(b._t); b._t = setTimeout(() => { lab.textContent = b.dataset.label; }, 1600);
+});
+$('#cidForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const v = $('#cid').value.trim();
+  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)) { note('That does not look like a Client ID. It ends in .apps.googleusercontent.com.'); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  store.set('ss_client_id', v);
+  showSetup(); loadGis().catch(() => {});
+  note(store.get('ss_client_id') ? 'Client ID saved in this browser. Click "Sign in with Google and scan".' : 'This browser would not save it, so put it in the file instead (the google-client-id line near the top).');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+showSetup();
+renderPlan();
+if (clientId() && !isFile) loadGis().catch(e => note(e.message));
+}
+</script>
+</body>
+</html>
